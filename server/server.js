@@ -1,15 +1,26 @@
-
+const userRoutes = require("./routes/userRoutes");
+const authRoutes = require("./routes/authRoutes");
+const errorMiddleware = require("./middleware/errorMiddleware");
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
-const { connectDB } = require("./config/database");
+const { connectDB, sequelize } = require("./config/database");
+
+// Load models and register their relationships
+require("./models");
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// User routes
+app.use("/api/users", userRoutes);
 
 // Test API route
 app.get("/", (req, res) => {
@@ -24,6 +35,11 @@ const startServer = async () => {
   try {
     await connectDB();
 
+    // Create database tables from Sequelize models
+    await sequelize.sync();
+
+    console.log("Database tables synchronized successfully!");
+
     const PORT = process.env.PORT || 5000;
 
     app.listen(PORT, () => {
@@ -34,5 +50,6 @@ const startServer = async () => {
     process.exit(1);
   }
 };
-
+// Global error handling middleware
+app.use(errorMiddleware);
 startServer();
