@@ -3,6 +3,7 @@ const authRoutes = require("./routes/authRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const express = require("express");
 const listingRoutes = require("./routes/listingRoutes");
+const bookingRoutes = require("./routes/bookingRoutes");
 const cors = require("cors");
 require("dotenv").config();
 
@@ -27,6 +28,7 @@ app.use("/api/users", userRoutes);
 // Listing routes
 app.use("/api/listings", listingRoutes);
 
+app.use("/api/bookings", bookingRoutes);
 // Test API route
 app.get("/", (req, res) => {
   res.status(200).json({
