@@ -1,122 +1,330 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import {
+  Search,
+  SlidersHorizontal,
+  MapPin,
+  Users,
+  BedDouble,
+  Bath,
+  Heart,
+  House,
+  Menu,
+  X,
+  AlertCircle,
+} from "lucide-react";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+function ListingCard({ listing }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const price = Number(listing.pricePerNight).toLocaleString("en-IN");
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+    <article className="listing-card">
+      <div className="listing-image">
+        {listing.imageUrl && !imageFailed ? (
+          <img
+            src={listing.imageUrl}
+            alt={listing.title}
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <div className="image-placeholder">
+            <House size={42} strokeWidth={1.3} />
+            <span>Stay somewhere special</span>
+          </div>
+        )}
+
         <button
+          className={`save-button ${saved ? "saved" : ""}`}
           type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          aria-label={saved ? "Remove from saved" : "Save listing"}
+          onClick={() => setSaved(!saved)}
         >
-          Count is {count}
+          <Heart size={21} fill={saved ? "currentColor" : "none"} />
         </button>
-      </section>
 
-      <div className="ticks"></div>
+        <span className="image-tag">Guest favourite</span>
+      </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <div className="listing-info">
+        <div className="listing-heading">
+          <h3>{listing.title}</h3>
+          <span className="listing-location">
+            <MapPin size={14} />
+            {listing.location}
+          </span>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <div className="listing-details">
+          <span><Users size={15} /> {listing.maxGuests} guests</span>
+          <span><BedDouble size={15} /> {listing.bedrooms} bedrooms</span>
+          <span><Bath size={15} /> {listing.bathrooms} baths</span>
+        </div>
+
+        {listing.description && (
+          <p className="listing-description">{listing.description}</p>
+        )}
+
+        <div className="listing-price">
+          <strong>₹{price}</strong>
+          <span> / night</span>
+        </div>
+      </div>
+    </article>
+  );
 }
 
-export default App
+function App() {
+  const [listings, setListings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [location, setLocation] = useState("");
+  const [guests, setGuests] = useState("any");
+  const [maxPrice, setMaxPrice] = useState("");
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchListings = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await axios.get(`${API_URL}/api/listings`);
+
+        if (response.data.success) {
+          setListings(response.data.listings || []);
+        } else {
+          setError("We couldn't load the listings. Please try again.");
+        }
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Unable to connect to the server. Make sure the backend is running."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchListings();
+  }, []);
+
+  const filteredListings = useMemo(() => {
+    return listings.filter((listing) => {
+      const searchText = location.trim().toLowerCase();
+
+      const matchesLocation =
+        !searchText ||
+        listing.location?.toLowerCase().includes(searchText) ||
+        listing.title?.toLowerCase().includes(searchText);
+
+      const matchesGuests =
+        guests === "any" || Number(listing.maxGuests) >= Number(guests);
+
+      const matchesPrice =
+        maxPrice === "" || Number(listing.pricePerNight) <= Number(maxPrice);
+
+      return matchesLocation && matchesGuests && matchesPrice;
+    });
+  }, [listings, location, guests, maxPrice]);
+
+  const clearFilters = () => {
+    setLocation("");
+    setGuests("any");
+    setMaxPrice("");
+  };
+
+  return (
+    <div className="app">
+      <header className="navbar">
+        <a className="brand" href="#" aria-label="StayFinder home">
+          <span className="brand-icon"><House size={24} /></span>
+          <span>stayfinder</span>
+        </a>
+
+        <div className="nav-center">
+          <span className="nav-active">Explore stays</span>
+          <span>Find your next getaway</span>
+        </div>
+
+        <div className="nav-actions">
+          <span className="host-label">Become a host</span>
+          <button className="menu-button" type="button" aria-label="Menu">
+            <Menu size={19} />
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero-section">
+          <div className="hero-content">
+            <span className="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</span>
+            <h1>Find a place that<br />feels like <span>your own.</span></h1>
+            <p>Discover comfortable stays and memorable places for your next trip.</p>
+          </div>
+
+          <div className="search-panel">
+            <label className="search-field location-field">
+              <span>Where</span>
+              <div className="field-input">
+                <MapPin size={18} />
+                <input
+                  type="text"
+                  placeholder="Search destinations"
+                  value={location}
+                  onChange={(event) => setLocation(event.target.value)}
+                />
+              </div>
+            </label>
+
+            <div className="search-divider" />
+
+            <label className="search-field">
+              <span>Guests</span>
+              <div className="field-input">
+                <Users size={18} />
+                <select
+                  value={guests}
+                  onChange={(event) => setGuests(event.target.value)}
+                >
+                  <option value="any">Any guests</option>
+                  <option value="1">1+ guests</option>
+                  <option value="2">2+ guests</option>
+                  <option value="4">4+ guests</option>
+                  <option value="6">6+ guests</option>
+                </select>
+              </div>
+            </label>
+
+            <div className="search-divider" />
+
+            <label className="search-field">
+              <span>Maximum price</span>
+              <div className="field-input">
+                <span className="rupee-symbol">₹</span>
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="Any price"
+                  value={maxPrice}
+                  onChange={(event) => setMaxPrice(event.target.value)}
+                />
+              </div>
+            </label>
+
+            <button
+              className="search-button"
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+            >
+              <Search size={19} />
+              <span>Search</span>
+            </button>
+          </div>
+        </section>
+
+        <section className="results-section">
+          <div className="results-header">
+            <div>
+              <span className="section-eyebrow">EXPLORE PLACES</span>
+              <h2>Discover stays</h2>
+              <p>
+                {loading
+                  ? "Finding places for you..."
+                  : `${filteredListings.length} ${
+                      filteredListings.length === 1 ? "stay" : "stays"
+                    } available`}
+              </p>
+            </div>
+
+            <button
+              className={`filter-button ${filtersOpen ? "filter-active" : ""}`}
+              type="button"
+              onClick={() => setFiltersOpen(!filtersOpen)}
+            >
+              {filtersOpen ? <X size={17} /> : <SlidersHorizontal size={17} />}
+              Filters
+            </button>
+          </div>
+
+          {filtersOpen && (
+            <div className="filter-panel">
+              <div>
+                <strong>Destination</strong>
+                <p>Search by property name or location.</p>
+              </div>
+              <div>
+                <strong>Guests</strong>
+                <p>Choose the minimum guest capacity.</p>
+              </div>
+              <div>
+                <strong>Budget</strong>
+                <p>Set your maximum price per night above.</p>
+              </div>
+              <button type="button" onClick={clearFilters}>Clear all filters</button>
+            </div>
+          )}
+
+          {loading && (
+            <div className="status-message">
+              <div className="loader" />
+              <h3>Finding your perfect stay</h3>
+              <p>Loading available properties...</p>
+            </div>
+          )}
+
+          {!loading && error && (
+            <div className="status-message error-message">
+              <AlertCircle size={34} />
+              <h3>Something went wrong</h3>
+              <p>{error}</p>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && filteredListings.length === 0 && (
+            <div className="status-message">
+              <Search size={34} />
+              <h3>No stays found</h3>
+              <p>Try changing your search or clearing the filters.</p>
+              <button type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && filteredListings.length > 0 && (
+            <div className="listing-grid">
+              {filteredListings.map((listing) => (
+                <ListingCard key={listing.id} listing={listing} />
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer className="footer">
+        <a className="brand footer-brand" href="#">
+          <span className="brand-icon"><House size={20} /></span>
+          <span>stayfinder</span>
+        </a>
+        <p>Find your place. Make memories.</p>
+        <span>© 2026 StayFinder</span>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
