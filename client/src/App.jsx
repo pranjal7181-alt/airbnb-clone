@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import AuthModal from "./components/AuthModal";
+import { useAuth } from "./context/useAuth";
 import {
   Search,
   SlidersHorizontal,
@@ -80,6 +82,8 @@ function ListingCard({ listing }) {
 }
 
 function App() {
+  const { user, logout } = useAuth();
+const [authModalOpen, setAuthModalOpen] = useState(false);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -154,12 +158,31 @@ function App() {
           <span>Find your next getaway</span>
         </div>
 
-        <div className="nav-actions">
-          <span className="host-label">Become a host</span>
-          <button className="menu-button" type="button" aria-label="Menu">
-            <Menu size={19} />
-          </button>
-        </div>
+       <div className="nav-actions">
+  {user ? (
+    <>
+      <span className="host-label">
+        Hi, {user.name}
+      </span>
+      <button
+        className="menu-button"
+        type="button"
+        onClick={logout}
+      >
+        Log out
+      </button>
+    </>
+  ) : (
+    <button
+      className="menu-button"
+      type="button"
+      onClick={() => setAuthModalOpen(true)}
+    >
+      <Menu size={19} />
+      <span>Log in</span>
+    </button>
+  )}
+</div>
       </header>
 
       <main>
@@ -314,6 +337,10 @@ function App() {
           )}
         </section>
       </main>
+      {authModalOpen && (
+  <AuthModal onClose={() => setAuthModalOpen(false)} />
+)}
+
 
       <footer className="footer">
         <a className="brand footer-brand" href="#">

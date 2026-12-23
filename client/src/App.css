@@ -608,3 +608,144 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Authentication Modal */
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 30, 25, 0.55);
+  backdrop-filter: blur(5px);
+}
+
+.auth-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 38px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+}
+
+.auth-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #f3f5f3;
+  cursor: pointer;
+}
+
+.auth-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 15px;
+  color: #fff;
+  background: #287a59;
+}
+
+.auth-heading h2 {
+  margin: 0 0 9px;
+  color: #263a30;
+  font-size: 25px;
+}
+
+.auth-heading p {
+  margin: 0;
+  color: #77827b;
+  font-size: 14px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #34473c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #dce4de;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #263a30;
+  font: inherit;
+}
+
+.auth-form input:focus {
+  border-color: #287a59;
+  box-shadow: 0 0 0 3px rgba(40, 122, 89, 0.1);
+}
+
+.auth-submit {
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  background: #287a59;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-error {
+  margin: 0;
+  color: #c0392b;
+  font-size: 13px;
+}
+
+.auth-switch {
+  margin: 23px 0 0;
+  text-align: center;
+  color: #77827b;
+  font-size: 14px;
+}
+
+.auth-switch button {
+  margin-left: 6px;
+  border: none;
+  color: #287a59;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .auth-modal {
+    padding: 32px 22px;
+  }
+}
