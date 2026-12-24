@@ -1,3 +1,4 @@
+
 :root {
   --primary: #e85d50;
   --primary-dark: #cf493e;
@@ -73,6 +74,7 @@
   border-radius: 50%;
   background: white;
   color: #444;
+  cursor: pointer;
 }
 
 .hero-section {
@@ -173,12 +175,6 @@
   font-size: 15px;
 }
 
-.search-divider {
-  width: 1px;
-  height: 40px;
-  background: var(--border);
-}
-
 .search-button {
   min-width: 116px;
   height: 52px;
@@ -194,6 +190,7 @@
   font-size: 13px;
   font-weight: 700;
   transition: background 0.2s, transform 0.2s;
+  cursor: pointer;
 }
 
 .search-button:hover {
@@ -239,6 +236,7 @@
   color: #333;
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .filter-button:hover,
@@ -278,6 +276,7 @@
   color: var(--primary-dark);
   font-size: 12px;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .listing-grid {
@@ -339,6 +338,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.94);
   color: #444;
+  cursor: pointer;
 }
 
 .save-button.saved {
@@ -401,8 +401,9 @@
   line-height: 1.5;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .listing-price {
@@ -419,6 +420,27 @@
 .listing-price span {
   color: #777;
   font-size: 12px;
+}
+
+/* View Details Button */
+
+.view-details-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 15px;
+  border: 1px solid var(--primary);
+  border-radius: 9px;
+  background: white;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.view-details-button:hover {
+  background: var(--primary);
+  color: white;
 }
 
 .status-message {
@@ -747,5 +769,161 @@
 @media (max-width: 480px) {
   .auth-modal {
     padding: 32px 22px;
+  }
+}
+
+/* Listing Details Page */
+
+.details-page {
+  width: min(1180px, 92%);
+  margin: 40px auto 80px;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  margin-bottom: 28px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.details-heading {
+  margin-bottom: 24px;
+}
+
+.details-heading h1 {
+  margin: 8px 0;
+  font-size: clamp(28px, 4vw, 42px);
+}
+
+.details-heading p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+
+.details-image {
+  width: 100%;
+  height: 440px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--soft-bg);
+}
+
+.details-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.details-image .image-placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.details-content {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 40px;
+  margin-top: 36px;
+}
+
+.details-main h2 {
+  margin-bottom: 14px;
+}
+
+.details-main > p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.details-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.details-amenities span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.booking-card {
+  align-self: start;
+  padding: 25px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.booking-card h2 {
+  font-size: 25px;
+}
+
+.booking-card h2 span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.booking-card p {
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.details-status {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 30px;
+  text-align: center;
+}
+
+.details-status p {
+  color: var(--muted);
+}
+
+.details-status button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .details-page {
+    margin-top: 24px;
+  }
+
+  .details-image {
+    height: 280px;
+  }
+
+  .details-content {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .details-amenities {
+    gap: 16px;
   }
 }

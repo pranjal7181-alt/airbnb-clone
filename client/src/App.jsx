@@ -1,7 +1,10 @@
+
 import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import AuthModal from "./components/AuthModal";
 import { useAuth } from "./context/useAuth";
+import ListingDetails from "./pages/ListingDetails";
 import {
   Search,
   SlidersHorizontal,
@@ -20,6 +23,7 @@ import "./App.css";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function ListingCard({ listing }) {
+  const navigate = useNavigate();
   const [imageFailed, setImageFailed] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -76,6 +80,14 @@ function ListingCard({ listing }) {
           <strong>₹{price}</strong>
           <span> / night</span>
         </div>
+
+        <button
+          className="view-details-button"
+          type="button"
+          onClick={() => navigate(`/listing/${listing.id}`)}
+        >
+          View details
+        </button>
       </div>
     </article>
   );
@@ -83,7 +95,9 @@ function ListingCard({ listing }) {
 
 function App() {
   const { user, logout } = useAuth();
-const [authModalOpen, setAuthModalOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -133,7 +147,8 @@ const [authModalOpen, setAuthModalOpen] = useState(false);
         guests === "any" || Number(listing.maxGuests) >= Number(guests);
 
       const matchesPrice =
-        maxPrice === "" || Number(listing.pricePerNight) <= Number(maxPrice);
+        maxPrice === "" ||
+        Number(listing.pricePerNight) <= Number(maxPrice);
 
       return matchesLocation && matchesGuests && matchesPrice;
     });
@@ -145,10 +160,15 @@ const [authModalOpen, setAuthModalOpen] = useState(false);
     setMaxPrice("");
   };
 
+  if (pathname.startsWith("/listing/")) {
+  const listingId = pathname.split("/")[2];
+  return <ListingDetails listingId={listingId} />;
+}
+
   return (
     <div className="app">
       <header className="navbar">
-        <a className="brand" href="#" aria-label="StayFinder home">
+        <a className="brand" href="/" aria-label="StayFinder home">
           <span className="brand-icon"><House size={24} /></span>
           <span>stayfinder</span>
         </a>
@@ -158,39 +178,42 @@ const [authModalOpen, setAuthModalOpen] = useState(false);
           <span>Find your next getaway</span>
         </div>
 
-       <div className="nav-actions">
-  {user ? (
-    <>
-      <span className="host-label">
-        Hi, {user.name}
-      </span>
-      <button
-        className="menu-button"
-        type="button"
-        onClick={logout}
-      >
-        Log out
-      </button>
-    </>
-  ) : (
-    <button
-      className="menu-button"
-      type="button"
-      onClick={() => setAuthModalOpen(true)}
-    >
-      <Menu size={19} />
-      <span>Log in</span>
-    </button>
-  )}
-</div>
+        <div className="nav-actions">
+          {user ? (
+            <>
+              <span className="host-label">Hi, {user.name}</span>
+              <button
+                className="menu-button"
+                type="button"
+                onClick={logout}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <button
+              className="menu-button"
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+            >
+              <Menu size={19} />
+              <span>Log in</span>
+            </button>
+          )}
+        </div>
       </header>
 
       <main>
         <section className="hero-section">
           <div className="hero-content">
             <span className="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</span>
-            <h1>Find a place that<br />feels like <span>your own.</span></h1>
-            <p>Discover comfortable stays and memorable places for your next trip.</p>
+            <h1>
+              Find a place that<br />
+              feels like <span>your own.</span>
+            </h1>
+            <p>
+              Discover comfortable stays and memorable places for your next trip.
+            </p>
           </div>
 
           <div className="search-panel">
@@ -291,7 +314,9 @@ const [authModalOpen, setAuthModalOpen] = useState(false);
                 <strong>Budget</strong>
                 <p>Set your maximum price per night above.</p>
               </div>
-              <button type="button" onClick={clearFilters}>Clear all filters</button>
+              <button type="button" onClick={clearFilters}>
+                Clear all filters
+              </button>
             </div>
           )}
 
@@ -337,13 +362,13 @@ const [authModalOpen, setAuthModalOpen] = useState(false);
           )}
         </section>
       </main>
-      {authModalOpen && (
-  <AuthModal onClose={() => setAuthModalOpen(false)} />
-)}
 
+      {authModalOpen && (
+        <AuthModal onClose={() => setAuthModalOpen(false)} />
+      )}
 
       <footer className="footer">
-        <a className="brand footer-brand" href="#">
+        <a className="brand footer-brand" href="/">
           <span className="brand-icon"><House size={20} /></span>
           <span>stayfinder</span>
         </a>
