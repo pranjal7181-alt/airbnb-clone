@@ -160,11 +160,22 @@ function App() {
     setMaxPrice("");
   };
 
-  if (pathname.startsWith("/listing/")) {
+ if (pathname.startsWith("/listing/")) {
   const listingId = pathname.split("/")[2];
-  return <ListingDetails listingId={listingId} />;
-}
 
+  return (
+    <>
+      <ListingDetails
+        listingId={listingId}
+        onLoginRequest={() => setAuthModalOpen(true)}
+      />
+
+      {authModalOpen && (
+        <AuthModal onClose={() => setAuthModalOpen(false)} />
+      )}
+    </>
+  );
+}
   return (
     <div className="app">
       <header className="navbar">
