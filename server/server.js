@@ -5,6 +5,7 @@ const express = require("express");
 const listingRoutes = require("./routes/listingRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
 const cors = require("cors");
+const reviewRoutes = require("./routes/reviewRoutes");
 require("dotenv").config();
 
 const { connectDB, sequelize } = require("./config/database");
@@ -29,6 +30,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/listings", listingRoutes);
 
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/reviews", reviewRoutes);
 // Test API route
 app.get("/", (req, res) => {
   res.status(200).json({
