@@ -74,6 +74,15 @@ const Listing = sequelize.define(
       allowNull: true,
       field: "image_url",
     },
+    latitude: {
+  type: DataTypes.DECIMAL(10, 7),
+  allowNull: true,
+},
+
+longitude: {
+  type: DataTypes.DECIMAL(10, 7),
+  allowNull: true,
+},
   },
   {
     tableName: "listings",

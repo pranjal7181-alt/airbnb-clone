@@ -54,16 +54,18 @@ const getListingById = async (req, res, next) => {
 // Create a new listing
 const createListing = async (req, res, next) => {
   try {
-    const {
-      title,
-      description,
-      location,
-      pricePerNight,
-      maxGuests,
-      bedrooms,
-      bathrooms,
-      imageUrl,
-    } = req.body;
+   const {
+  title,
+  description,
+  location,
+  pricePerNight,
+  maxGuests,
+  bedrooms,
+  bathrooms,
+  imageUrl,
+  latitude,
+  longitude,
+} = req.body;
 
     if (
       typeof title !== "string" ||
@@ -101,6 +103,32 @@ const createListing = async (req, res, next) => {
         message: "Please provide valid price and property details.",
       });
     }
+    // Validate map coordinates when provided
+const latitudeValue =
+  latitude === undefined || latitude === null
+    ? null
+    : Number(latitude);
+
+const longitudeValue =
+  longitude === undefined || longitude === null
+    ? null
+    : Number(longitude);
+
+if (
+  (latitudeValue !== null &&
+    (!Number.isFinite(latitudeValue) ||
+      latitudeValue < -90 ||
+      latitudeValue > 90)) ||
+  (longitudeValue !== null &&
+    (!Number.isFinite(longitudeValue) ||
+      longitudeValue < -180 ||
+      longitudeValue > 180))
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Please provide valid latitude and longitude coordinates.",
+  });
+}
 
     const listing = await Listing.create({
       hostId: req.user.id,
@@ -112,6 +140,9 @@ const createListing = async (req, res, next) => {
       bedrooms: bedroomCount,
       bathrooms: bathroomCount,
       imageUrl,
+      latitude: latitudeValue,
+longitude: longitudeValue,
+
     });
 
     return res.status(201).json({
@@ -164,15 +195,17 @@ const updateListing = async (req, res, next) => {
     }
 
     const allowedFields = [
-      "title",
-      "description",
-      "location",
-      "pricePerNight",
-      "maxGuests",
-      "bedrooms",
-      "bathrooms",
-      "imageUrl",
-    ];
+  "title",
+  "description",
+  "location",
+  "pricePerNight",
+  "maxGuests",
+  "bedrooms",
+  "bathrooms",
+  "imageUrl",
+  "latitude",
+  "longitude",
+];
 
     const updates = {};
 
@@ -282,6 +315,33 @@ const updateListing = async (req, res, next) => {
     }
 
     // Validate image URL
+    // Validate map coordinates when provided
+for (const field of ["latitude", "longitude"]) {
+  if (updates[field] !== undefined && updates[field] !== null) {
+    if (typeof updates[field] === "string" && !updates[field].trim()) {
+      return res.status(400).json({
+        success: false,
+        message: `Please provide a valid ${field}.`,
+      });
+    }
+
+    updates[field] = Number(updates[field]);
+
+    const min = field === "latitude" ? -90 : -180;
+    const max = field === "latitude" ? 90 : 180;
+
+    if (
+      !Number.isFinite(updates[field]) ||
+      updates[field] < min ||
+      updates[field] > max
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: `Please provide a valid ${field}.`,
+      });
+    }
+  }
+}
     if (updates.imageUrl !== undefined) {
       try {
         const imageUrl = new URL(updates.imageUrl);

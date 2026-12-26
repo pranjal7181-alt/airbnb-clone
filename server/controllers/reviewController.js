@@ -1,5 +1,4 @@
 
-const { Op } = require("sequelize");
 const { Review, Booking } = require("../models");
 
 // Validate UUID format

@@ -4,6 +4,12 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import {
+  MapContainer,
+  TileLayer,
+  CircleMarker,
+  Popup,
+} from "react-leaflet";
 import { useAuth } from "../context/useAuth";
 import {
   ArrowLeft,
@@ -12,6 +18,7 @@ import {
   BedDouble,
   Bath,
   House,
+  Star,
   AlertCircle,
 } from "lucide-react";
 
@@ -35,6 +42,12 @@ function ListingDetails({ listingId, onLoginRequest }) {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState("");
   const [bookingSuccess, setBookingSuccess] = useState("");
+    // Reviews state
+  const [reviews, setReviews] = useState([]);
+  const [averageRating, setAverageRating] = useState(0);
+  const [reviewCount, setReviewCount] = useState(0);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState("");
 
   // Calculate booking duration and total price
   const totalNights =
@@ -138,6 +151,34 @@ function ListingDetails({ listingId, onLoginRequest }) {
     fetchListing();
   }, [id]);
 
+    // Fetch reviews for this listing
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        setReviewsLoading(true);
+        setReviewsError("");
+
+        const response = await axios.get(
+          `${API_URL}/api/reviews/listing/${id}`
+        );
+
+        if (response.data.success) {
+          setReviews(response.data.reviews);
+          setAverageRating(response.data.averageRating);
+          setReviewCount(response.data.count);
+        }
+      } catch (err) {
+        setReviewsError(
+          err.response?.data?.message || "Unable to load reviews."
+        );
+      } finally {
+        setReviewsLoading(false);
+      }
+    };
+
+    fetchReviews();
+  }, [id]);
+
   // Loading state
   if (loading) {
     return (
@@ -213,6 +254,106 @@ function ListingDetails({ listingId, onLoginRequest }) {
               <Bath size={18} /> {listing.bathrooms} bathrooms
             </span>
           </div>
+                    {/* Property Map */}
+          <section className="property-map-section">
+            <h2>Where you'll stay</h2>
+
+            {listing.latitude !== null &&
+            listing.latitude !== undefined &&
+            listing.longitude !== null &&
+            listing.longitude !== undefined ? (
+              <MapContainer
+                center={[
+                  Number(listing.latitude),
+                  Number(listing.longitude),
+                ]}
+                zoom={13}
+                scrollWheelZoom={false}
+                className="property-map"
+              >
+                <TileLayer
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+
+
+                <CircleMarker
+                  center={[
+                    Number(listing.latitude),
+                    Number(listing.longitude),
+                  ]}
+                  radius={10}
+                >
+                  <Popup>{listing.title}</Popup>
+                </CircleMarker>
+              </MapContainer>
+            ) : (
+              <p className="map-unavailable">
+                Map location has not been added for this property yet.
+              </p>
+            )}
+          </section>
+          <p className="map-location-note">
+  Map marker shows the approximate locality, not the exact property address.
+</p>
+                    {/* Reviews and Ratings */}
+          <section className="reviews-section">
+            <h2>Guest Reviews</h2>
+
+            {reviewsLoading ? (
+              <p>Loading reviews...</p>
+            ) : reviewsError ? (
+              <p className="booking-error">{reviewsError}</p>
+            ) : (
+              <>
+                <div className="reviews-summary">
+                  <Star size={22} fill="currentColor" />
+                  <strong>{averageRating.toFixed(1)}</strong>
+                  <span>
+                    ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+                  </span>
+                </div>
+
+                {reviews.length === 0 ? (
+                  <p className="reviews-empty">
+                    No reviews yet. Be the first guest to share your experience!
+                  </p>
+                ) : (
+                  <div className="reviews-list">
+                    {reviews.map((review) => (
+                      <article className="review-item" key={review.id}>
+                        <div className="review-header">
+                          <strong>
+                            {review.reviewer?.name || "Guest"}
+                          </strong>
+
+                          <span className="review-rating">
+                            <Star size={15} fill="currentColor" />
+                            {review.rating}/5
+                          </span>
+                        </div>
+
+                        <p>
+                          {review.comment || "No written comment provided."}
+                        </p>
+
+                        <small>
+                          {new Date(review.createdAt).toLocaleDateString(
+                            "en-IN",
+                            {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            }
+                          )}
+                        </small>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
         </div>
 
         <aside className="booking-card">
