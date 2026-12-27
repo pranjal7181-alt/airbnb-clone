@@ -5,6 +5,8 @@ import axios from "axios";
 import AuthModal from "./components/AuthModal";
 import { useAuth } from "./context/useAuth";
 import ListingDetails from "./pages/ListingDetails";
+import HostDashboard from "./pages/HostDashboard";
+
 import {
   Search,
   SlidersHorizontal,
@@ -15,9 +17,9 @@ import {
   Heart,
   House,
   Menu,
-  X,
   AlertCircle,
 } from "lucide-react";
+
 import "./App.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -96,6 +98,7 @@ function ListingCard({ listing }) {
 function App() {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [listings, setListings] = useState([]);
@@ -109,29 +112,39 @@ function App() {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
-    const fetchListings = async () => {
-      try {
-        setLoading(true);
-        setError("");
+    let cancelled = false;
 
+    const loadListings = async () => {
+      try {
         const response = await axios.get(`${API_URL}/api/listings`);
+
+        if (cancelled) return;
 
         if (response.data.success) {
           setListings(response.data.listings || []);
+          setError("");
         } else {
           setError("We couldn't load the listings. Please try again.");
         }
       } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            "Unable to connect to the server. Make sure the backend is running."
-        );
+        if (!cancelled) {
+          setError(
+            err.response?.data?.message ||
+              "Unable to connect to the server. Make sure the backend is running."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchListings();
+    loadListings();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const filteredListings = useMemo(() => {
@@ -160,22 +173,27 @@ function App() {
     setMaxPrice("");
   };
 
- if (pathname.startsWith("/listing/")) {
-  const listingId = pathname.split("/")[2];
+  if (pathname === "/host/dashboard") {
+    return <HostDashboard />;
+  }
 
-  return (
-    <>
-      <ListingDetails
-        listingId={listingId}
-        onLoginRequest={() => setAuthModalOpen(true)}
-      />
+  if (pathname.startsWith("/listing/")) {
+    const listingId = pathname.split("/")[2];
 
-      {authModalOpen && (
-        <AuthModal onClose={() => setAuthModalOpen(false)} />
-      )}
-    </>
-  );
-}
+    return (
+      <>
+        <ListingDetails
+          listingId={listingId}
+          onLoginRequest={() => setAuthModalOpen(true)}
+        />
+
+        {authModalOpen && (
+          <AuthModal onClose={() => setAuthModalOpen(false)} />
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="app">
       <header className="navbar">
@@ -193,6 +211,17 @@ function App() {
           {user ? (
             <>
               <span className="host-label">Hi, {user.name}</span>
+
+              {user.role === "host" && (
+                <button
+                  className="menu-button"
+                  type="button"
+                  onClick={() => navigate("/host/dashboard")}
+                >
+                  Host Dashboard
+                </button>
+              )}
+
               <button
                 className="menu-button"
                 type="button"
@@ -263,15 +292,14 @@ function App() {
             <div className="search-divider" />
 
             <label className="search-field">
-              <span>Maximum price</span>
+              <span>Maximum price per night</span>
               <div className="field-input">
-                <span className="rupee-symbol">₹</span>
                 <input
                   type="number"
-                  min="1"
                   placeholder="Any price"
                   value={maxPrice}
                   onChange={(event) => setMaxPrice(event.target.value)}
+                  min="0"
                 />
               </div>
             </label>
@@ -282,110 +310,87 @@ function App() {
               onClick={() => setFiltersOpen(false)}
             >
               <Search size={19} />
-              <span>Search</span>
+              Search
             </button>
           </div>
         </section>
 
-        <section className="results-section">
-          <div className="results-header">
+        <section className="listings-section">
+          <div className="section-heading">
             <div>
-              <span className="section-eyebrow">EXPLORE PLACES</span>
-              <h2>Discover stays</h2>
-              <p>
-                {loading
-                  ? "Finding places for you..."
-                  : `${filteredListings.length} ${
-                      filteredListings.length === 1 ? "stay" : "stays"
-                    } available`}
-              </p>
+              <span className="eyebrow">EXPLORE OUR COLLECTION</span>
+              <h2>Discover your next stay</h2>
+              <p>Find comfortable properties for your next getaway.</p>
             </div>
 
             <button
-              className={`filter-button ${filtersOpen ? "filter-active" : ""}`}
+              className="filter-button"
               type="button"
               onClick={() => setFiltersOpen(!filtersOpen)}
             >
-              {filtersOpen ? <X size={17} /> : <SlidersHorizontal size={17} />}
+              <SlidersHorizontal size={17} />
               Filters
             </button>
           </div>
 
           {filtersOpen && (
             <div className="filter-panel">
-              <div>
-                <strong>Destination</strong>
-                <p>Search by property name or location.</p>
-              </div>
-              <div>
-                <strong>Guests</strong>
-                <p>Choose the minimum guest capacity.</p>
-              </div>
-              <div>
-                <strong>Budget</strong>
-                <p>Set your maximum price per night above.</p>
-              </div>
-              <button type="button" onClick={clearFilters}>
-                Clear all filters
-              </button>
-            </div>
-          )}
+              <label>
+                Maximum price per night (₹)
+                <input
+                  type="number"
+                  value={maxPrice}
+                  onChange={(event) => setMaxPrice(event.target.value)}
+                  min="0"
+                  placeholder="Any price"
+                />
+              </label>
 
-          {loading && (
-            <div className="status-message">
-              <div className="loader" />
-              <h3>Finding your perfect stay</h3>
-              <p>Loading available properties...</p>
-            </div>
-          )}
-
-          {!loading && error && (
-            <div className="status-message error-message">
-              <AlertCircle size={34} />
-              <h3>Something went wrong</h3>
-              <p>{error}</p>
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-              >
-                Try again
-              </button>
-            </div>
-          )}
-
-          {!loading && !error && filteredListings.length === 0 && (
-            <div className="status-message">
-              <Search size={34} />
-              <h3>No stays found</h3>
-              <p>Try changing your search or clearing the filters.</p>
               <button type="button" onClick={clearFilters}>
                 Clear filters
               </button>
             </div>
           )}
 
-          {!loading && !error && filteredListings.length > 0 && (
-            <div className="listing-grid">
-              {filteredListings.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
-              ))}
+          {loading ? (
+            <p className="loading-message">Finding your perfect stay...</p>
+          ) : error ? (
+            <div className="error-message">
+              <AlertCircle size={20} />
+              <p>{error}</p>
             </div>
+          ) : filteredListings.length === 0 ? (
+            <div className="empty-state">
+              <House size={38} />
+              <h3>No stays found</h3>
+              <p>Try changing your search or clearing the filters.</p>
+              <button type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="results-count">
+                {filteredListings.length} properties available
+              </p>
+
+              <div className="listings-grid">
+                {filteredListings.map((listing) => (
+                  <ListingCard key={listing.id} listing={listing} />
+                ))}
+              </div>
+            </>
           )}
         </section>
       </main>
 
+      <footer className="footer">
+        <p>© 2026 StayFinder. All rights reserved.</p>
+      </footer>
+
       {authModalOpen && (
         <AuthModal onClose={() => setAuthModalOpen(false)} />
       )}
-
-      <footer className="footer">
-        <a className="brand footer-brand" href="/">
-          <span className="brand-icon"><House size={20} /></span>
-          <span>stayfinder</span>
-        </a>
-        <p>Find your place. Make memories.</p>
-        <span>© 2026 StayFinder</span>
-      </footer>
     </div>
   );
 }

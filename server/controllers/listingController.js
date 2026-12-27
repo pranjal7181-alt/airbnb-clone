@@ -23,6 +23,25 @@ const getAllListings = async (req, res, next) => {
   }
 };
 
+// Get listings created by the logged-in host
+const getHostListings = async (req, res, next) => {
+  try {
+    const listings = await Listing.findAll({
+      where: { hostId: req.user.id },
+      order: [["createdAt", "DESC"]],
+    });
+
+    return res.status(200).json({
+      success: true,
+      count: listings.length,
+      listings,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+   
+
 // Get a single listing by ID
 const getListingById = async (req, res, next) => {
   try {
@@ -412,9 +431,9 @@ const deleteListing = async (req, res, next) => {
   }
 };
 
-
 module.exports = {
   getAllListings,
+  getHostListings,
   getListingById,
   createListing,
   updateListing,

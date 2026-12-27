@@ -8,6 +8,7 @@ const {
 
 const {
   getAllListings,
+  getHostListings,
   getListingById,
   createListing,
   updateListing,
@@ -18,6 +19,14 @@ const router = express.Router();
 
 // Public routes: anyone can browse listings
 router.get("/", getAllListings);
+// Host-only route: get listings owned by the logged-in host
+router.get(
+  "/host/my-listings",
+  protect,
+  authorizeRoles("host"),
+  getHostListings
+);
+
 router.get("/:id", getListingById);
 
 // Host-only routes: login and host role required
