@@ -311,9 +311,53 @@ Authorization: Bearer YOUR_JWT_TOKEN
 - Overlapping active bookings are rejected.
 - Booking price is calculated by the backend.
 
+
 ## 9. Testing
 
-The following API and application scenarios have been manually tested during development:
+### Automated Backend Tests
+
+The backend uses Node.js's built-in test runner and Supertest for automated API testing.
+
+The automated test suite covers:
+
+- API health check.
+- User registration and login validation.
+- Public listing retrieval and invalid listing IDs.
+- Authentication and protected routes.
+- Booking validation and date format checks.
+- Guest capacity and role-based booking restrictions.
+- Overlapping and consecutive booking scenarios.
+- Public review retrieval.
+- Review submission validation.
+- Review ownership and completed-booking restrictions.
+- Host authorization.
+- Duplicate review prevention.
+- Temporary test data cleanup.
+
+Run backend tests:
+
+```bash
+cd server
+npm test
+```
+
+**Latest test result:** 34 tests passed.
+
+### Frontend Validation
+
+Frontend linting and production build were successfully verified.
+
+Run frontend checks:
+
+```bash
+cd client
+npm run lint
+npm run build
+```
+
+### Manual Testing
+
+The following application scenarios have also been manually tested:
 
 - User registration and login.
 - Authentication and role-based access.
@@ -322,15 +366,7 @@ The following API and application scenarios have been manually tested during dev
 - Booking creation and date conflict validation.
 - Review submission and duplicate review prevention.
 - Host dashboard listing management.
-- Frontend linting and production build.
-
-Frontend validation commands:
-
-```bash
-cd client
-npm run lint
-npm run build
-```
+- Property map display.
 
 ## 10. Maps and Location Information
 
