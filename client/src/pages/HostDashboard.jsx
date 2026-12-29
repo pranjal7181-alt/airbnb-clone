@@ -24,6 +24,7 @@ const initialForm = {
   imageUrl: "",
   latitude: "",
   longitude: "",
+  imageUrls: ["", "", "", ""],
 };
 
 function HostDashboard() {
@@ -129,6 +130,10 @@ function HostDashboard() {
       imageUrl: listing.imageUrl || "",
       latitude: listing.latitude ?? "",
       longitude: listing.longitude ?? "",
+      imageUrls: Array.from(
+  { length: 4 },
+  (_, index) => listing.imageUrls?.[index] || ""
+),
     });
 
     setEditingId(listing.id);
@@ -145,15 +150,21 @@ function HostDashboard() {
       setError("");
       setMessage("");
 
-      const payload = {
-        ...form,
-        pricePerNight: Number(form.pricePerNight),
-        maxGuests: Number(form.maxGuests),
-        bedrooms: Number(form.bedrooms),
-        bathrooms: Number(form.bathrooms),
-        latitude: form.latitude === "" ? null : Number(form.latitude),
-        longitude: form.longitude === "" ? null : Number(form.longitude),
-      };
+      const galleryUrls = form.imageUrls
+  .map((url) => url.trim())
+  .filter(Boolean);
+
+const payload = {
+  ...form,
+  imageUrl: galleryUrls[0] || form.imageUrl,
+  imageUrls: galleryUrls,
+  pricePerNight: Number(form.pricePerNight),
+  maxGuests: Number(form.maxGuests),
+  bedrooms: Number(form.bedrooms),
+  bathrooms: Number(form.bathrooms),
+  latitude: form.latitude === "" ? null : Number(form.latitude),
+  longitude: form.longitude === "" ? null : Number(form.longitude),
+};
 
       if (editingId) {
         await axios.put(
@@ -356,13 +367,30 @@ function HostDashboard() {
 
             <label>
               Property Image URL
-              <input
-                type="url"
-                name="imageUrl"
-                value={form.imageUrl}
-                onChange={handleChange}
-                placeholder="https://example.com/property.jpg"
-              />
+              <div className="host-image-fields">
+  <h3>Property Photos</h3>
+  <p>Add up to four photos of your property. The first photo will be the main image.</p>
+
+  {form.imageUrls.map((url, index) => (
+    <label key={index}>
+      {`Photo ${index + 1}${index === 0 ? " (Main Photo)" : ""}`}
+      <input
+        type="url"
+        value={url}
+        onChange={(event) => {
+          const updatedUrls = [...form.imageUrls];
+          updatedUrls[index] = event.target.value;
+
+          setForm((previous) => ({
+            ...previous,
+            imageUrls: updatedUrls,
+          }));
+        }}
+        placeholder="https://example.com/property-photo.jpg"
+      />
+    </label>
+  ))}
+</div>
             </label>
 
             <h3>Map Coordinates (Optional)</h3>

@@ -74,6 +74,12 @@ const Listing = sequelize.define(
       allowNull: true,
       field: "image_url",
     },
+    imageUrls: {
+  type: DataTypes.JSONB,
+  allowNull: false,
+  defaultValue: [],
+  field: "image_urls",
+},
     latitude: {
   type: DataTypes.DECIMAL(10, 7),
   allowNull: true,

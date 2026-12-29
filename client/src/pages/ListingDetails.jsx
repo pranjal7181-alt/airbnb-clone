@@ -33,7 +33,8 @@ function ListingDetails({ listingId, onLoginRequest }) {
   const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [imageFailed, setImageFailed] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
+const [failedPhotos, setFailedPhotos] = useState([]);
 
   // Booking form state
   const [checkIn, setCheckIn] = useState(null);
@@ -58,6 +59,13 @@ function ListingDetails({ listingId, onLoginRequest }) {
   const totalPrice =
     totalNights * Number(listing?.pricePerNight || 0);
 
+    const galleryImages = [
+  ...new Set(
+    (listing?.imageUrls || [])
+      .filter((url) => typeof url === "string" && url.trim())
+      .concat(listing?.imageUrl ? [listing.imageUrl] : [])
+  ),
+].slice(0, 4);
   // Handle booking submission
   const handleBooking = async () => {
     setBookingError("");
@@ -223,20 +231,62 @@ function ListingDetails({ listingId, onLoginRequest }) {
         </p>
       </div>
 
-      <div className="details-image">
-        {listing.imageUrl && !imageFailed ? (
-          <img
-            src={listing.imageUrl}
-            alt={listing.title}
-            onError={() => setImageFailed(true)}
-          />
-        ) : (
+      <div className="property-gallery">
+  {galleryImages.length > 0 ? (
+    galleryImages.map((photo, index) => (
+      <button
+        type="button"
+        className={`gallery-photo gallery-photo-${index + 1}`}
+        key={`${photo}-${index}`}
+        onClick={() => setSelectedPhoto(photo)}
+        aria-label={`View property photo ${index + 1}`}
+      >
+        {failedPhotos.includes(photo) ? (
           <div className="image-placeholder">
-            <House size={54} />
-            <span>Stay somewhere special</span>
+            <House size={32} />
+            <span>Photo unavailable</span>
           </div>
+        ) : (
+          <img
+            src={photo}
+            alt={`${listing.title} - Photo ${index + 1}`}
+            onError={() =>
+              setFailedPhotos((previous) => [...previous, photo])
+            }
+          />
         )}
-      </div>
+      </button>
+    ))
+  ) : (
+    <div className="image-placeholder">
+      <House size={54} />
+      <span>Stay somewhere special</span>
+    </div>
+  )}
+</div>
+
+{selectedPhoto && (
+  <div
+    className="gallery-lightbox"
+    onClick={() => setSelectedPhoto(null)}
+    role="presentation"
+  >
+    <button
+      type="button"
+      className="gallery-lightbox-close"
+      onClick={() => setSelectedPhoto(null)}
+      aria-label="Close photo"
+    >
+      ×
+    </button>
+
+    <img
+      src={selectedPhoto}
+      alt={listing.title}
+      onClick={(event) => event.stopPropagation()}
+    />
+  </div>
+)}
 
       <section className="details-content">
         <div className="details-main">
