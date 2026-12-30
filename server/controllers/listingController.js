@@ -44,6 +44,8 @@ const getAllListings = async (req, res) => {
       listings,
     });
   } catch (error) {
+    console.error("GET ALL LISTINGS ERROR:", error);
+
     res.status(500).json({
       success: false,
       message: "Unable to fetch listings.",
