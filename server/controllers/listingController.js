@@ -1,4 +1,5 @@
 const { Listing } = require("../models");
+const { validate: isValidUUID } = require("uuid");
 
 const validateImageUrls = (imageUrls) => {
   if (imageUrls === undefined) return true;
@@ -77,7 +78,16 @@ const getHostListings = async (req, res) => {
 // Get single listing
 const getListingById = async (req, res) => {
   try {
-    const listing = await Listing.findByPk(req.params.id);
+    const { id } = req.params;
+
+    if (!isValidUUID(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid listing ID format.",
+      });
+    }
+
+    const listing = await Listing.findByPk(id);
 
     if (!listing) {
       return res.status(404).json({
@@ -86,12 +96,14 @@ const getListingById = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       listing,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("GET LISTING BY ID ERROR:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Unable to fetch listing.",
     });

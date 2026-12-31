@@ -6,7 +6,7 @@ import AuthModal from "./components/AuthModal";
 import { useAuth } from "./context/useAuth";
 import ListingDetails from "./pages/ListingDetails";
 import HostDashboard from "./pages/HostDashboard";
-
+import MyBookings from "./pages/MyBookings";
 import {
   Search,
   SlidersHorizontal,
@@ -22,7 +22,8 @@ import {
 
 import "./App.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function ListingCard({ listing }) {
   const navigate = useNavigate();
@@ -69,9 +70,15 @@ function ListingCard({ listing }) {
         </div>
 
         <div className="listing-details">
-          <span><Users size={15} /> {listing.maxGuests} guests</span>
-          <span><BedDouble size={15} /> {listing.bedrooms} bedrooms</span>
-          <span><Bath size={15} /> {listing.bathrooms} baths</span>
+          <span>
+            <Users size={15} /> {listing.maxGuests} guests
+          </span>
+          <span>
+            <BedDouble size={15} /> {listing.bedrooms} bedrooms
+          </span>
+          <span>
+            <Bath size={15} /> {listing.bathrooms} baths
+          </span>
         </div>
 
         {listing.description && (
@@ -177,6 +184,10 @@ function App() {
     return <HostDashboard />;
   }
 
+  if (pathname === "/my-bookings") {
+    return <MyBookings />;
+  }
+
   if (pathname.startsWith("/listing/")) {
     const listingId = pathname.split("/")[2];
 
@@ -198,7 +209,9 @@ function App() {
     <div className="app">
       <header className="navbar">
         <a className="brand" href="/" aria-label="StayFinder home">
-          <span className="brand-icon"><House size={24} /></span>
+          <span className="brand-icon">
+            <House size={24} />
+          </span>
           <span>stayfinder</span>
         </a>
 
@@ -211,6 +224,14 @@ function App() {
           {user ? (
             <>
               <span className="host-label">Hi, {user.name}</span>
+
+              <button
+                className="menu-button"
+                type="button"
+                onClick={() => navigate("/my-bookings")}
+              >
+                My Bookings
+              </button>
 
               {user.role === "host" && (
                 <button
@@ -246,13 +267,19 @@ function App() {
       <main>
         <section className="hero-section">
           <div className="hero-content">
-            <span className="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</span>
+            <span className="eyebrow">
+              YOUR NEXT ADVENTURE STARTS HERE
+            </span>
+
             <h1>
-              Find a place that<br />
+              Find a place that
+              <br />
               feels like <span>your own.</span>
             </h1>
+
             <p>
-              Discover comfortable stays and memorable places for your next trip.
+              Discover comfortable stays and memorable places for your next
+              trip.
             </p>
           </div>
 
@@ -353,7 +380,9 @@ function App() {
           )}
 
           {loading ? (
-            <p className="loading-message">Finding your perfect stay...</p>
+            <p className="loading-message">
+              Finding your perfect stay...
+            </p>
           ) : error ? (
             <div className="error-message">
               <AlertCircle size={20} />

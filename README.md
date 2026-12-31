@@ -150,6 +150,7 @@ The application uses PostgreSQL with Sequelize ORM.
 - bedrooms
 - bathrooms
 - imageUrl
+- imageUrls
 - latitude
 - longitude
 
@@ -266,6 +267,7 @@ Open the local URL displayed by Vite in your browser.
 | DB_PORT | PostgreSQL port |
 | JWT_SECRET | Secret used to sign JWT tokens |
 | PORT | Backend server port |
+| `DATABASE_URL` | Production PostgreSQL connection URL (used in deployment) |
 
 ### Client
 
@@ -364,6 +366,7 @@ The following application scenarios have also been manually tested:
 - Listing creation, update and deletion.
 - Listing search and filtering.
 - Booking creation and date conflict validation.
+- Guest booking history and My Bookings page.
 - Review submission and duplicate review prevention.
 - Host dashboard listing management.
 - Property map display.
@@ -376,20 +379,17 @@ Map markers represent approximate property localities, not exact property addres
 
 ## 11. Deployment
 
-Deployment details will be added after the frontend, backend and database have been deployed and tested.
-
-- Frontend: To be updated.
-- Backend: To be updated.
-- Database: To be updated.
-- Live application URL: To be updated.
+- **Frontend:** Deployed on Vercel.
+- **Backend:** Deployed on Render.
+- **Database:** PostgreSQL hosted on Render.
+- **Backend API URL:** https://airbnb-clone-api-fxy1.onrender.com
+- **Live application URL:** https://airbnb-clone-two-bice.vercel.app/
 
 ## 12. Limitations
 
 - Payment gateway integration is not currently included.
 - Property images are provided through image URLs.
 - Map markers represent approximate localities.
-- Automated test suite is not yet configured.
-
 ## 13. Repository
 
 GitHub: https://github.com/pranjal7181-alt/airbnb-clone
